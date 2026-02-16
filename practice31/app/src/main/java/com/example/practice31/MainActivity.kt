@@ -14,20 +14,25 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -50,12 +55,47 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MyApp(modifier: Modifier = Modifier) {
     var shouldShowOnboarding by rememberSaveable { mutableStateOf(true) }
+    var cartCount by rememberSaveable { mutableIntStateOf(0) }
 
     Surface(modifier, color = MaterialTheme.colorScheme.background) {
         if (shouldShowOnboarding) {
             OnboardingScreen(onContinueClicked = { shouldShowOnboarding = false })
         } else {
-            Greetings()
+            Scaffold(
+                topBar = {
+                    Row(
+                        modifier = Modifier
+                            .padding(top = 48.dp, start = 16.dp, end = 16.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Flowers Shop",
+                            style = MaterialTheme.typography.headlineLarge,
+                            modifier = Modifier.weight(1f)
+                        )
+                        BadgedBox(
+                            badge = {
+                                if (cartCount > 0) {
+                                    Badge {
+                                        Text(cartCount.toString())
+                                    }
+                                }
+                            }
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.outline_add_shopping_cart_24),
+                                contentDescription = "Shopping Cart",
+                                tint = Color.Gray
+                            )
+                        }
+                    }
+                }
+            ) { innerPadding ->
+                Greetings(
+                    modifier = Modifier.padding(innerPadding),
+                    onAddToCart = { cartCount++ }
+                )
+            }
         }
     }
 }
@@ -70,7 +110,6 @@ fun OnboardingScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Tap to see prices of sweets!")
         Button(
             modifier = Modifier.padding(vertical = 24.dp),
             onClick = onContinueClicked,
@@ -79,17 +118,18 @@ fun OnboardingScreen(
                 contentColor = MaterialTheme.colorScheme.onSecondary
             )
         ) {
-            Text("See prices")
+            Text("Tap to see prices")
         }
     }
 }
 
 @Composable
 private fun Greetings(
+    onAddToCart: () -> Unit,
     modifier: Modifier = Modifier,
     names: List<String> = listOf(
-        "Apple pie", "Cheesecake", "Caramel", "Loli-pop", "Tiramisu",
-        "Ice-cream", "Fruit leather", "Nuts", "Chocolate", "Red velvet"
+        "Dandelion", "Tulip", "Violet", "Lotus", "Azalea",
+        "Rose", "Daisy", "Orchid", "Zinnia", "Sunflower"
     )
 ) {
     val prices = listOf(
@@ -99,13 +139,13 @@ private fun Greetings(
     
     LazyColumn(modifier = modifier.padding(vertical = 4.dp)) {
         items(items = names.zip(prices)) { (name, price) ->
-            Greeting(name = name, price = price)
+            Greeting(name = name, price = price, onAddToCart = onAddToCart)
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, price: String, modifier: Modifier = Modifier) {
+fun Greeting(name: String, price: String, onAddToCart: () -> Unit, modifier: Modifier = Modifier) {
     var expanded by rememberSaveable { mutableStateOf(false) }
 
     val extraPadding by animateDpAsState(
@@ -143,6 +183,16 @@ fun Greeting(name: String, price: String, modifier: Modifier = Modifier) {
                 }
             }
             IconButton(
+                onClick = onAddToCart,
+                modifier = Modifier.align(Alignment.CenterVertically)
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.outline_add_shopping_cart_24),
+                    contentDescription = stringResource(R.string.add_to_cart),
+                    tint = Color(0xFFFECD71)
+                )
+            }
+            IconButton(
                 onClick = { expanded = !expanded },
                 modifier = Modifier.align(Alignment.CenterVertically)
             ) {
@@ -175,7 +225,7 @@ fun OnboardingPreview() {
 @Composable
 fun GreetingPreview() {
     Practice31Theme {
-        Greetings()
+        Greetings(onAddToCart = {})
     }
 }
 

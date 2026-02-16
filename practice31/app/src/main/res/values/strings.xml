@@ -2,4 +2,5 @@
     <string name="app_name">practice 3.1</string>
     <string name="show_less">Show less</string>
     <string name="show_more">Show more</string>
+    <string name="add_to_cart">Add to cart</string>
 </resources>
